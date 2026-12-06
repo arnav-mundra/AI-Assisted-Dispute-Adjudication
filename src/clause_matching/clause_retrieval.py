@@ -18,8 +18,10 @@ interface (`retrieve` -> List[RetrievedClause]) is what the reasoning engine
 consumes, so rankers can change without touching the adjudicator.
 """
 
+import logging
 import math
 import re
+import threading
 from collections import Counter
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
@@ -162,17 +164,21 @@ def _rank_bm25(case: Dict[str, Any], clauses: Dict[str, Clause]) -> Dict[str, fl
 
 
 _DENSE: Dict[str, Any] = {}
+_DENSE_LOCK = threading.Lock()  # concurrent first loads (two app sessions) could fail and disable dense for good
 
 
 def dense_available() -> bool:
     """True when sentence-transformers and its model can be loaded locally."""
-    if "ok" not in _DENSE:
+    with _DENSE_LOCK:
+        if "ok" in _DENSE:
+            return bool(_DENSE["ok"])
         try:
             from sentence_transformers import SentenceTransformer  # type: ignore
 
             _DENSE["model"] = SentenceTransformer(DENSE_MODEL_NAME)
             _DENSE["ok"] = True
-        except Exception:  # noqa: BLE001 - optional dependency
+        except Exception as exc:  # noqa: BLE001 - optional dependency
+            logging.getLogger(__name__).warning("Dense retriever unavailable: %r", exc)
             _DENSE["ok"] = False
     return bool(_DENSE["ok"])
 

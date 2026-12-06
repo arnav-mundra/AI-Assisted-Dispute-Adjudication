@@ -25,84 +25,64 @@ st.set_page_config(page_title="Dispute Adjudicator", page_icon="⚖️", layout=
 
 from app.ui import theme  # noqa: E402
 from app.ui import (  # noqa: E402
-    adjudication_page, evaluation_page, new_dispute_page, overview_page, policy_page, quota_panel,
-    whatif_page,
+    adjudication_page, evaluation_page, history_page, new_dispute_page, overview_page, policy_page,
+    settings_page, whatif_page,
 )
 from app.ui.settings import Settings  # noqa: E402
 from src.clause_matching.clause_retrieval import dense_available  # noqa: E402
 from src.clause_matching.sla_clauses import load_clauses, sla_version  # noqa: E402
-from src.evidence_extraction.case_loader import load_cases  # noqa: E402
-from src.llm import all_models, available_models, provider_status  # noqa: E402
-from src.reasoning_engine.adjudicator import PROMPT_STYLES, default_model  # noqa: E402
+from src.llm import all_models, available_models  # noqa: E402
+from src.reasoning_engine.adjudicator import default_model  # noqa: E402
 
 theme.inject_css()
 
+# Page name -> (module, Material icon shown in the navigation).
 PAGES = {
-    "Overview": overview_page,
-    "Adjudicate a case": adjudication_page,
-    "New dispute": new_dispute_page,
-    "What-if explorer": whatif_page,
-    "Evaluation": evaluation_page,
-    "SLA policy": policy_page,
+    "Overview": (overview_page, "home"),
+    "New dispute": (new_dispute_page, "add_circle"),
+    "Case history": (history_page, "folder_open"),
+    "AI analysis": (adjudication_page, "query_stats"),
+    "What-if explorer": (whatif_page, "tune"),
+    "Reports": (evaluation_page, "bar_chart"),
+    "SLA policy": (policy_page, "menu_book"),
+    "Settings": (settings_page, "settings"),
 }
-ENGINE_LABELS = {
-    "auto": "Automatic (LLM if configured)",
-    "llm": "LLM reasoning engine",
-    "rules": "Rules engine (offline)",
-}
-STYLE_LABELS = {"zero_shot": "Zero-shot", "facts": "Fact-grounded", "cot": "Fact-grounded + reasoning steps"}
+
+# Run settings live in session state rather than in sidebar widgets, so they apply on every page and
+# survive while the Settings page (where their widgets are drawn) is not shown.
+models = all_models()
+preferred = default_model()
+DEFAULTS = {"cfg_engine": "auto", "cfg_model": preferred if preferred in models else models[0],
+            "cfg_style": "facts", "cfg_guard": False, "cfg_min_conf": 0.0, "cfg_retrieval": "hybrid",
+            "cfg_top_k": 8}
+for key, value in DEFAULTS.items():
+    st.session_state.setdefault(key, value)
+    st.session_state[key] = st.session_state[key]  # keeps widget-bound values when the widget is not drawn
+if st.session_state["cfg_model"] not in models:
+    st.session_state["cfg_model"] = DEFAULTS["cfg_model"]
+st.session_state.setdefault("page", "Overview")
+
+usable = set(available_models())
+settings = Settings(engine=st.session_state["cfg_engine"], model=st.session_state["cfg_model"],
+                    prompt_style=st.session_state["cfg_style"], retrieval=st.session_state["cfg_retrieval"],
+                    top_k=int(st.session_state["cfg_top_k"]), llm_ready=st.session_state["cfg_model"] in usable,
+                    guard=bool(st.session_state["cfg_guard"]), min_confidence=float(st.session_state["cfg_min_conf"]))
 
 with st.sidebar:
     theme.brand()
-    page = st.radio("Go to", list(PAGES), label_visibility="collapsed",
-                    key="page")
-
+    page = st.radio("Go to", list(PAGES), key="page", label_visibility="collapsed",
+                    format_func=lambda name: f":material/{PAGES[name][1]}: {name}")
     st.divider()
-    usable = set(available_models())
-    engine = st.selectbox("Decision engine", list(ENGINE_LABELS), format_func=ENGINE_LABELS.get,
-                          help="The rules engine needs no API key and is used as the cross-check for the LLM.")
-    models = all_models()
-    preferred = default_model()
-    model = st.selectbox("Model", models, index=models.index(preferred) if preferred in models else 0,
-                         format_func=lambda m: m if m in usable else f"{m} (no key)",
-                         disabled=engine == "rules")
-    prompt_style = st.selectbox("Prompt style", list(PROMPT_STYLES), index=1, format_func=STYLE_LABELS.get,
-                                disabled=engine == "rules")
-    with st.expander("Safeguards"):
-        guard = st.checkbox("Escalate when the rules engine disagrees", value=False,
-                            disabled=engine == "rules",
-                            help="Sends the model's ruling to manual review whenever the deterministic "
-                                 "rules engine reaches a different decision.")
-        min_confidence = st.slider("Escalate below confidence", 0.0, 0.95, 0.0, 0.05,
-                                   disabled=engine == "rules",
-                                   help="0 turns this off. Rulings the model is less sure of than this go "
-                                        "to manual review.")
     with st.spinner("Loading the embedding model (first launch only, ~30 s)…"):
-        has_dense = dense_available()
-    with st.expander("Retrieval settings"):
-        methods = ["hybrid", "lexical", "bm25"] + (["dense"] if has_dense else [])
-        retrieval = st.selectbox("Clause retriever", methods)
-        top_k = st.slider("Clauses ranked into context", 2, 20, 8,
-                          help="Priority rules, eligibility gates, fact-triggered and cross-referenced "
-                               "clauses are always added on top.")
+        dense_available()  # loads once per process; Settings and retrieval reuse it
+    if settings.effective_engine == "llm":
+        theme.side_status(f"AI analysis online · {settings.model.split('/')[-1]}", True)
+    else:
+        theme.side_status("Rules engine · offline mode", False)
+    theme.side_card("AI Adjudication", f"Rulings on delivery disputes, grounded in SLA v{sla_version()} "
+                                       f"({len(load_clauses())} clauses) and checked by a rules engine.")
 
-    settings = Settings(engine=engine, model=model, prompt_style=prompt_style, retrieval=retrieval,
-                        top_k=top_k, llm_ready=model in usable, guard=guard, min_confidence=min_confidence)
-
-    if engine != "rules":
-        st.divider()
-        quota_panel.render(model, settings.llm_ready)
-
-    st.divider()
-    for row in provider_status():
-        if not row["enabled"]:
-            continue
-        theme.status(row["label"], bool(row["available"]), str(row["status"]))
-    theme.status("Rules engine", True, "ready")
-    theme.status(f"SLA v{sla_version()}", True, f"{len(load_clauses())} clauses")
-    theme.status("Pilot dataset", True, f"{len(load_cases())} cases")
-    if engine != "rules" and not settings.llm_ready:
-        theme.md('<div class="side-note">No LLM key is configured, so cases are decided by the rules '
-                 'engine. Add GROQ_API_KEY to .env (or Streamlit secrets) to use the model.</div>')
-
-PAGES[page].render(settings)
+chip = (f"{settings.model.split('/')[-1]} · {settings.prompt_style.replace('_', '-')} prompt"
+        if settings.effective_engine == "llm" else "Rules engine (offline)")
+theme.topbar([page], chip, settings.effective_engine == "llm")
+PAGES[page][0].render(settings)

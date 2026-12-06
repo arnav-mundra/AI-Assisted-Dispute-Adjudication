@@ -45,8 +45,8 @@ def _latest_per_label(runs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 def render(settings: Settings) -> None:
     theme.page_header(
-        "Evaluation",
-        "Every configuration is run over a labelled dataset and scored against the reference rulings: the "
+        "Reports",
+        "How well the system rules, on real data. Every configuration is run over a labelled dataset and scored against the reference rulings: the "
         "decision, the clauses cited, the refund amount and the evidence relied on.",
     )
 
