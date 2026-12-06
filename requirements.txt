@@ -5,9 +5,9 @@
 
 # --- LLM clients ---
 # `openai` is the transport GroqProvider uses against Groq's own base URL
-# (see src/llm/groq_provider.py) — required even though OpenAI is not a
+# (see models/llm/groq_provider.py) — required even though OpenAI is not a
 # provider itself. `anthropic` stays installed (even while disabled in
-# src/llm/provider.py's DISABLED_PROVIDERS) so re-enabling it later is a
+# models/llm/provider.py's DISABLED_PROVIDERS) so re-enabling it later is a
 # one-line code change, not a redeploy with new dependencies.
 openai>=3.13.0
 anthropic>=1.5.0
@@ -19,7 +19,7 @@ python-dotenv>=1.0.1
 # and fails on the missing zlib/jpeg headers.
 streamlit>=1.50,<2
 
-# --- Evaluation view (app/ui/evaluation_page.py) ---
+# --- Evaluation view (frontend/screens/reports_page.py) ---
 # >=2.3.3 is the first pandas release with cp314 wheels; 2.2.3 ships only an
 # sdist for 3.14 and stalls at "Preparing metadata (pyproject.toml)".
 pandas>=2.3.3,<3

@@ -13,7 +13,7 @@ for later analysis; it is not ground truth.
 **Annotators must not read this file before finishing their labels** — the difficulty
 and condition columns describe the construction of each case.
 
-Freeze point: the rules engine (`src/reasoning_engine/rules_engine.py`) is tagged
+Freeze point: the rules engine (`models/rules_engine.py`) is tagged
 `rules-engine-frozen-v1` and was not consulted or run while writing these cases.
 
 ---

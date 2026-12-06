@@ -16,7 +16,7 @@ MODEL = sys.argv[1]
 MARGIN = 1.15
 PLAN = [tuple(item.split(":")) for item in sys.argv[2:]]
 sys.path.insert(0, os.getcwd())
-from src.llm.quota import snapshot  # noqa: E402
+from models.llm.quota import snapshot  # noqa: E402
 
 
 def child(*args):
@@ -36,7 +36,7 @@ for dataset, style, expected, *rest in PLAN:
         sys.exit(4)
     pattern = f"*{MODEL.split('/')[-1]}*.json"  # lets two models run side by side
     before = set(Path("results/runs").glob(pattern))
-    code = child("-m", "src.evaluation.experiment", "--engine", "llm", "--model", MODEL,
+    code = child("-m", "backend.evaluation.experiment", "--engine", "llm", "--model", MODEL,
                  "--prompt-style", style, "--dataset", dataset, "--top-k", top_k, "--delay", "15").returncode
     new = set(Path("results/runs").glob(pattern)) - before
     if code or len(new) != 1:

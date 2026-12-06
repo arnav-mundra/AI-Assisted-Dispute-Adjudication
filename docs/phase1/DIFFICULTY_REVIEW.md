@@ -31,7 +31,7 @@ distribution (5 APPROVE, 2 REJECT, 3 ESCALATE) matches the labels.
    timing edits (EASY-like).
 3. **REJECT is thin (2/10).** A model biased toward rejecting can only lose two cases on the
    pilot. This matters because every LLM error so far was a forced REJECT or APPROVE where
-   the reference escalates (see `results/error_analysis.md`).
+   the reference escalates (see `results/reports/error_analysis.md`).
 4. **Only one COD escalation in total.** The pilot has one (COD-005) and the counterfactual set
    has none, so COD escalation recall rests on a single case.
 5. **Clause coverage.** Reference labels never cite SLA-COD-02 (claim completeness),

@@ -1,4 +1,4 @@
-"""Build the README results table and results/icaaic_summary.md from saved runs.
+"""Build the README results table and results/reports/icaaic_summary.md from saved runs.
 
     python scripts/results_tables.py
 
@@ -15,9 +15,9 @@ from typing import Any, Dict, List, Optional, Sequence
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.config.paths import RESULTS_DIR  # noqa: E402
-from src.evaluation.analysis import consistency, wilson_interval  # noqa: E402
-from src.evaluation.experiment import list_runs  # noqa: E402
+from backend.config.paths import RESULTS_DIR  # noqa: E402
+from backend.evaluation.analysis import consistency, wilson_interval  # noqa: E402
+from backend.evaluation.experiment import list_runs  # noqa: E402
 
 DATASETS = ("pilot", "counterfactual", "heldout")
 FULL_CONTEXT_K = 29  # every SLA clause in the prompt
@@ -195,9 +195,9 @@ def update_readme(runs: Sequence[Dict[str, Any]], path: Path = README) -> None:
 
 def main() -> None:
     runs = list_runs()
-    (RESULTS_DIR / "icaaic_summary.md").write_text(render_summary(runs), encoding="utf-8")
+    (RESULTS_DIR / "reports" / "icaaic_summary.md").write_text(render_summary(runs), encoding="utf-8")
     update_readme(runs)
-    print("wrote results/icaaic_summary.md and the README results table")
+    print("wrote results/reports/icaaic_summary.md and the README results table")
 
 
 if __name__ == "__main__":

@@ -19,10 +19,10 @@ import matplotlib  # noqa: E402
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from src.config.paths import RESULTS_DIR  # noqa: E402
-from src.evaluation.analysis import _unguarded, consistency, error_kind  # noqa: E402
-from src.evaluation.datasets import load_dataset  # noqa: E402
-from src.evaluation.experiment import list_runs  # noqa: E402
+from backend.config.paths import RESULTS_DIR  # noqa: E402
+from backend.evaluation.analysis import _unguarded, consistency, error_kind  # noqa: E402
+from backend.evaluation.datasets import load_dataset  # noqa: E402
+from backend.evaluation.experiment import list_runs  # noqa: E402
 
 DATASETS = (("pilot", "Pilot (n = 10)"), ("counterfactual", "Counterfactual (n = 16)"))
 MODELS = (("gpt-oss-120b", "120b"), ("qwen3.8-27b", "qwen"), ("gpt-oss-20b", "20b"))

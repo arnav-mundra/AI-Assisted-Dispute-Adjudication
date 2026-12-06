@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv  # noqa: E402
 from openai import OpenAI, RateLimitError  # noqa: E402
 
-from src.llm.groq_provider import BASE_URL  # noqa: E402
+from models.llm.groq_provider import BASE_URL  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 

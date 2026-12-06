@@ -1,6 +1,11 @@
 # Deploying to Streamlit Community Cloud
 
-Entry point: `app/main.py`. Dependency file: `requirements.txt` (repo root).
+Entry point: `frontend/main.py`. Dependency file: `requirements.txt` (repo root).
+
+The existing deployment was created with `app/main.py` as its main file, which Community Cloud
+does not let you change in place. `app/main.py` is now a two-line shim that runs
+`frontend/main.py`, so that deployment keeps working. For a new deployment, set the main file
+path to `frontend/main.py` and delete the `app/` folder.
 
 ## The failure this fixes
 
@@ -52,7 +57,7 @@ GROQ_API_KEY = "gsk_..."
 ```
 
 `ANTHROPIC_API_KEY` is optional — Anthropic is implemented but listed in
-`DISABLED_PROVIDERS` in `src/llm/provider.py`, so it will not run until that
+`DISABLED_PROVIDERS` in `models/llm/provider.py`, so it will not run until that
 entry is removed.
 
 Never commit `.env`; it is gitignored.

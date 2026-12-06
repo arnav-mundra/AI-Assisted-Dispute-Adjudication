@@ -1,6 +1,6 @@
 """Paired significance tests on decision correctness, from saved runs only.
 
-    python scripts/significance.py      # writes results/significance.md
+    python scripts/significance.py      # writes results/reports/significance.md
 
 Each configuration is scored on the same 26 cases (10 pilot + 16 counterfactual), so
 two configurations are compared case by case with an exact McNemar test (a two-sided
@@ -19,10 +19,10 @@ sys.path.insert(0, str(ROOT))
 
 from scipy.stats import binomtest  # noqa: E402
 
-from src.config.paths import RESULTS_DIR  # noqa: E402
-from src.evaluation.datasets import load_dataset  # noqa: E402
-from src.evaluation.experiment import list_runs  # noqa: E402
-from src.evaluation.metrics import score_run  # noqa: E402
+from backend.config.paths import RESULTS_DIR  # noqa: E402
+from backend.evaluation.datasets import load_dataset  # noqa: E402
+from backend.evaluation.experiment import list_runs  # noqa: E402
+from backend.evaluation.metrics import score_run  # noqa: E402
 
 DATASETS = ("pilot", "counterfactual")
 MODELS = (("openai/gpt-oss-120b", "120b"), ("qwen/qwen3.8-27b", "qwen"), ("openai/gpt-oss-20b", "20b"))
@@ -113,7 +113,7 @@ def main():
         out += lines
         summary.append(f"- {title}: smallest Holm-adjusted p = {best:.3f}")
     out[4:4] = ["Summary:", ""] + summary + [""]  # after the intro, before the first table
-    path = RESULTS_DIR / "significance.md"
+    path = RESULTS_DIR / "reports" / "significance.md"
     path.write_text("\n".join(out), encoding="utf-8")
     print("\n".join(summary))
     print("wrote", path)

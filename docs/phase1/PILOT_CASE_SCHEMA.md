@@ -23,7 +23,7 @@ The file is a JSON list of 10 case objects. Each case must contain:
 
 Ground truth is **not** part of a case. The 10 reference labels live in
 `data/labeled/pilot/pilot_ground_truth.json` and are joined by `case_id`.
-`src/validation/validate_pilot.py` fails the dataset if a `ground_truth`
+`backend/validation/validate_pilot.py` fails the dataset if a `ground_truth`
 key appears in a raw case.
 
 ---
@@ -114,4 +114,4 @@ Cases are generated from `docs/phase1/SCENARIO_MATRIX.md`, subject to its
 3. No clue text that names the expected decision or the governing clause.
 4. Every evidence ID cited by ground truth must exist in the corresponding case.
 
-Run `python -m src.validation.validate_pilot` after any edit to this dataset.
+Run `python -m backend.validation.validate_pilot` after any edit to this dataset.

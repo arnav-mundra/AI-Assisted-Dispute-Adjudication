@@ -19,7 +19,7 @@ pip install -r requirements.txt
 From the repository root, after installing the requirements:
 
 ```bash
-python -m src.validation.validate_pilot   # structural validation of the pilot dataset
+python -m backend.validation.validate_pilot   # structural validation of the pilot dataset
 python -m pytest -v                       # Phase 0 + Phase 1 checks
 ```
 

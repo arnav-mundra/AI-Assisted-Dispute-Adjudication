@@ -1,6 +1,6 @@
 # Rules engine — suspected issues log
 
-`src/reasoning_engine/rules_engine.py` is frozen at git tag `rules-engine-frozen-v1`
+`models/rules_engine.py` is frozen at git tag `rules-engine-frozen-v1`
 (blob `9016d663`), enforced by `tests/test_rules_engine_frozen.py`. Suspected bugs are
 recorded here and **not fixed**, so that the held-out evaluation measures the engine as it
 stood before the held-out cases existed.

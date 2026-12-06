@@ -45,4 +45,4 @@ chroma_db/
 .idea/
 
 # Adjudication run outputs
-/runs/
+/results/scratch/

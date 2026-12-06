@@ -8,7 +8,7 @@ Pilot stage (10 cases) — must be complete before the dataset is scaled.
 - [x] 10 pilot cases authored (`data/raw/pilot/pilot_cases.json`)
 - [x] 10 ground-truth labels authored (`data/labeled/pilot/pilot_ground_truth.json`)
 - [x] Pilot dataset tracked in git (`.gitignore` negation for `data/raw/pilot/`)
-- [x] Structural validator passes (`python -m src.validation.validate_pilot`)
+- [x] Structural validator passes (`python -m backend.validation.validate_pilot`)
 - [x] Case-vs-schema test added (`tests/test_pilot_cases_schema.py`)
 - [x] Full test suite run on Python 3.11 (`python -m pytest -v` — 5 passed)
 - [ ] Second-labeler review of the 10 pilot labels (inter-annotator agreement)
