@@ -44,11 +44,12 @@ def render(settings: Settings) -> None:
         f"<div><b>{i}</b><strong>{name}</strong><span>{theme.esc(text)}</span></div>"
         for i, (name, text) in enumerate(PIPELINE, 1)) + "</div>")
 
-    theme.subhead("Results so far")
-    pilot = [r for r in list_runs("pilot")]
-    stress = [r for r in list_runs("counterfactual")]
-    llm = [r for r in pilot if r["config"]["engine"] == "llm"]
-    rules_pilot = next((r for r in pilot if r["config"]["engine"] == "rules"), None)
+    theme.subhead("Results on unseen cases")
+    heldout = list_runs("heldout")
+    stress = list_runs("counterfactual")
+    pilot = list_runs("pilot")
+    llm = [r for r in heldout if r["config"]["engine"] == "llm"]
+    rules_heldout = next((r for r in heldout if r["config"]["engine"] == "rules"), None)
     rules_stress = next((r for r in stress if r["config"]["engine"] == "rules"), None)
 
     cols = st.columns(4)
@@ -56,21 +57,29 @@ def render(settings: Settings) -> None:
         if llm:
             best = max(llm, key=lambda r: r["metrics"]["decision_accuracy"])
             theme.big_number(f"{best['metrics']['decision_accuracy']:.0%}",
-                             f"LLM decision accuracy, pilot set ({best['label']})")
+                             f"Best LLM on {best['metrics']['n']} blind held-out cases ({best['label']})")
         else:
-            theme.big_number("—", "LLM decision accuracy: no LLM run saved yet")
+            theme.big_number("—", "LLM decision accuracy: no held-out LLM run saved yet")
     with cols[1]:
+        if rules_heldout:
+            theme.big_number(f"{rules_heldout['metrics']['decision_accuracy']:.0%}",
+                             "Rules engine on the same held-out cases")
+    with cols[2]:
+        if rules_heldout:
+            theme.big_number(f"{rules_heldout['baselines']['majority_class']['decision_accuracy']:.0%}",
+                             "Majority-class baseline on the held-out set, for scale")
+    with cols[3]:
         if rules_stress:
             m = rules_stress["metrics"]
             theme.big_number(f"{sum(1 for r in m['per_case'] if r['correct'])}/{m['n']}",
-                             "Counterfactual cases ruled correctly by the rules engine")
-    with cols[2]:
-        r = governing_recall("hybrid", 4)
-        theme.big_number(f"{r['recall']:.0%}", "Governing clauses retrieved at k=4 (hybrid + fact triggers)")
-    with cols[3]:
-        if rules_pilot:
-            theme.big_number(f"{rules_pilot['baselines']['majority_class']['decision_accuracy']:.0%}",
-                             "Majority-class baseline on the pilot set, for scale")
+                             "Counterfactual stress cases ruled correctly by the rules engine")
+
+    pilot_llm = [r for r in pilot if r["config"]["engine"] == "llm"]
+    if pilot_llm:
+        best_pilot = max(r["metrics"]["decision_accuracy"] for r in pilot_llm)
+        st.caption(f"Pilot set (10 cases, in-sample — the rules were written with these visible): best LLM "
+                   f"{best_pilot:.0%}; governing clauses retrieved at k=4: "
+                   f"{governing_recall('hybrid', 4)['recall']:.0%}.")
 
     theme.subhead("Three cases worth opening")
     cols = st.columns(3)
