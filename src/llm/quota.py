@@ -278,7 +278,7 @@ def humanize_until(moment: Optional[datetime], at: Optional[datetime] = None, ve
     Rolling windows pass verb="Frees": capacity returns gradually from that moment, not all at once.
     """
     if not moment:
-        return "Full"
+        return "Available"
     seconds = int((moment - (at or now())).total_seconds())
     if seconds <= 0:
         return {"Resets": "Resetting now", "Frees": "Freeing now"}.get(verb, "Now")

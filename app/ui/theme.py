@@ -212,7 +212,9 @@ table.facts td.fs {{ color:{CITE}; font-size:.78rem; width: 26%; line-height:1.5
 .main [data-baseweb="input"], .main [data-baseweb="textarea"], .main [data-baseweb="base-input"],
 section.main [data-testid="stTextArea"] textarea, [data-testid="stMain"] [data-baseweb="input"],
 [data-testid="stMain"] [data-baseweb="textarea"], [data-testid="stMain"] [data-baseweb="select"] > div,
-[data-testid="stMain"] [data-testid="stSelectbox"] [role="group"] {{
+[data-testid="stMain"] [data-testid="stSelectbox"] [role="group"],
+[data-testid="stMain"] [data-testid="stTextInputRootElement"], [data-testid="stMain"] [data-testid="stTextAreaRootElement"],
+[data-testid="stMain"] [data-testid="stNumberInputContainer"] {{
   background:#FFFFFF !important; border-color:{RULE} !important; }}
 [data-testid="stMain"] [data-testid="stSelectbox"] input {{
   color:{INK} !important; -webkit-text-fill-color:{INK} !important; }}
@@ -438,7 +440,8 @@ def facts_table(rows: List[Dict[str, Any]]) -> None:
 def clause_body(text: str) -> str:
     import re
     text = re.sub(r"^\*\*SLA-[A-Z]+-\d+\.\*\*\s*", "", text.strip())
-    return re.sub(r"\*\*?([^*]+)\*\*?", r"\1", text).strip()
+    text = re.sub(r"\*\*?([^*]+)\*\*?", r"\1", text).strip()
+    return re.sub(r"\s*-{3,}$", "", text)  # section dividers from the policy markdown
 
 
 def clause_card(item,cited_ids: Sequence[str], max_score: float, primary: str = "") -> str:

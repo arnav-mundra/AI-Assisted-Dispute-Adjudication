@@ -96,7 +96,7 @@ def test_unknown_model_has_no_snapshot(tmp_path):
 
 
 def test_humanize_until():
-    assert quota.humanize_until(None) == "Full"
+    assert quota.humanize_until(None) == "Available"
     assert quota.humanize_until(T0 + timedelta(hours=3, minutes=33, seconds=5), at=T0) == "Resets in 3 hr 33 min"
     assert quota.humanize_until(T0 + timedelta(seconds=42), at=T0) == "Resets in 42 s"
     assert quota.humanize_until(T0 - timedelta(seconds=1), at=T0) == "Resetting now"

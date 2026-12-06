@@ -77,8 +77,10 @@ with st.sidebar:
                                    disabled=engine == "rules",
                                    help="0 turns this off. Rulings the model is less sure of than this go "
                                         "to manual review.")
+    with st.spinner("Loading the embedding model (first launch only, ~30 s)…"):
+        has_dense = dense_available()
     with st.expander("Retrieval settings"):
-        methods = ["hybrid", "lexical", "bm25"] + (["dense"] if dense_available() else [])
+        methods = ["hybrid", "lexical", "bm25"] + (["dense"] if has_dense else [])
         retrieval = st.selectbox("Clause retriever", methods)
         top_k = st.slider("Clauses ranked into context", 2, 20, 8,
                           help="Priority rules, eligibility gates, fact-triggered and cross-referenced "
@@ -93,6 +95,8 @@ with st.sidebar:
 
     st.divider()
     for row in provider_status():
+        if not row["enabled"]:
+            continue
         theme.status(row["label"], bool(row["available"]), str(row["status"]))
     theme.status("Rules engine", True, "ready")
     theme.status(f"SLA v{sla_version()}", True, f"{len(load_clauses())} clauses")

@@ -115,7 +115,7 @@ def render(settings: Settings) -> None:
         x=alt.X("metric:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, labelLimit=160)),
         xOffset=alt.XOffset("run:N"),
         y=alt.Y("value:Q", title=None, axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1])),
-        color=alt.Color("run:N", title=None, legend=alt.Legend(orient="top"),
+        color=alt.Color("run:N", title=None, legend=alt.Legend(orient="top", columns=3, labelLimit=0),
                         scale=alt.Scale(range=["#16233F", "#2747A6", "#6B86C9", "#A8671A", "#9AA6BF"])),
         tooltip=["run", "metric", alt.Tooltip("value:Q", format=".0%")])
     majority = alt.Chart(pd.DataFrame([{"metric": "Decision accuracy",

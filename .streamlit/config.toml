@@ -8,6 +8,9 @@ backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f6f7fb"
 textColor = "#0f172a"
 
+[client]
+toolbarMode = "viewer"  # hide Deploy / developer menu during the demo
+
 [browser]
 gatherUsageStats = false
 
